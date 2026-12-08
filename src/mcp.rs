@@ -312,11 +312,12 @@ fn header_pairs(headers: Option<BTreeMap<String, String>>) -> Vec<(String, Strin
 }
 
 fn response_metadata(response: &FetchResponse) -> serde_json::Value {
+    let redact = |u: &url::Url| response.secrets.redact(u.as_str());
     json!({
         "status": response.status.as_u16(),
         "status_text": response.status.canonical_reason().unwrap_or(""),
-        "url": response.final_url.as_str(),
-        "redirects": response.redirects.iter().map(|u| u.as_str()).collect::<Vec<_>>(),
+        "url": redact(&response.final_url),
+        "redirects": response.redirects.iter().map(redact).collect::<Vec<_>>(),
         "content_type": response.content_type(),
         "headers": output::headers_to_json(&response.headers),
         "body_bytes": response.body.len(),
